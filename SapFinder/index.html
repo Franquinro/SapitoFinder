@@ -13,6 +13,8 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
   <title>SapitoFinder 🔍</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="android-chrome-192x192.png">
 
   <!-- ========== FUENTE Practicum LD ========== -->
   <style>
@@ -59,6 +61,184 @@
     .result-card:nth-child(even) .card-header{background:#6c757d;color:#fff;}
 
     mark{background:#fdff85;padding:.1em .2em;border-radius:3px;}
+
+    /* ---------- autocompletado guiado de ubicación ---------- */
+    #autocomplete-dropdown{
+      background:rgba(255,255,255,.98);
+      border:1px solid rgba(13,110,253,.25);
+      border-radius:0 0 .5rem .5rem;
+      z-index:1050;
+      max-height:300px;
+      overflow-y:auto;
+      top:100%;
+      left:0;
+      width:100%;
+    }
+    @media (min-width:768px){
+      #autocomplete-dropdown{
+        width:calc(200% + .5rem);
+      }
+    }
+    #autocomplete-dropdown .list-group-item{
+      cursor:pointer;
+      border:none;
+      transition:background-color .15s ease;
+      padding:.5rem .85rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:.75rem;
+      text-align:left;
+    }
+    #autocomplete-dropdown .list-group-item:hover,
+    #autocomplete-dropdown .list-group-item.active{
+      background-color:rgba(13,110,253,.08);
+      color:#0d6efd;
+      outline:none;
+    }
+    #autocomplete-dropdown .list-group-item .item-code{
+      font-weight:700;
+      color:#0d6efd;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    #autocomplete-dropdown .list-group-item .item-meta{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:.5rem;
+      min-width:0;
+      flex:1;
+    }
+    #autocomplete-dropdown .list-group-item .item-desc{
+      color:#6c757d;
+      font-size:.85rem;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      text-align:right;
+      min-width:0;
+    }
+    #autocomplete-dropdown .list-group-item .item-count{
+      font-size:.72rem;
+      font-weight:600;
+      flex-shrink:0;
+    }
+    #autocomplete-dropdown .list-group-item.is-empty{
+      opacity:.72;
+    }
+    #autocomplete-dropdown .list-group-item:hover .item-desc,
+    #autocomplete-dropdown .list-group-item.active .item-desc{
+      color:#0a58ca;
+    }
+    #autocomplete-dropdown::-webkit-scrollbar{width:6px;}
+    #autocomplete-dropdown::-webkit-scrollbar-track{background:#f1f1f1;border-radius:0 0 .5rem 0;}
+    #autocomplete-dropdown::-webkit-scrollbar-thumb{background:#c1c1c1;border-radius:4px;}
+    #autocomplete-dropdown::-webkit-scrollbar-thumb:hover{background:#a8a8a8;}
+
+    /* ---------- migas de pan de ubicación ---------- */
+    .ubi-breadcrumbs-bar{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:.4rem .75rem;
+      background:#f8f9fa;
+      border:1px solid #e9ecef;
+      border-radius:.375rem;
+      padding:.38rem .65rem;
+      font-size:.84rem;
+    }
+    .ubi-breadcrumbs-bar .breadcrumb{
+      margin-bottom:0;
+      --bs-breadcrumb-divider:'›';
+      align-items:center;
+    }
+    .ubi-breadcrumbs-bar .crumb-btn{
+      border:none;
+      background:transparent;
+      padding:.1rem .35rem;
+      border-radius:.25rem;
+      color:#0d6efd;
+      font-weight:600;
+      line-height:1.2;
+      transition:background-color .15s ease;
+    }
+    .ubi-breadcrumbs-bar .crumb-btn:hover{
+      background:rgba(13,110,253,.1);
+      text-decoration:underline;
+    }
+    .ubi-breadcrumbs-bar .crumb-current{
+      font-weight:700;
+      color:#212529;
+      padding:.1rem .2rem;
+    }
+    .ubi-breadcrumbs-bar .crumb-desc{
+      color:#6c757d;
+      font-size:.78rem;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width:100%;
+    }
+
+    /* ---------- utilidades de tarjetas SAP ---------- */
+    .btn-copy{
+      border:none;
+      background:transparent;
+      color:#6c757d;
+      padding:.1rem .32rem;
+      border-radius:.25rem;
+      line-height:1;
+      font-size:.85rem;
+      vertical-align:middle;
+      transition:color .15s ease,background-color .15s ease;
+    }
+    .btn-copy:hover{
+      color:#0d6efd;
+      background:rgba(13,110,253,.1);
+    }
+    .btn-copy.copied{
+      color:#198754;
+      background:rgba(25,135,84,.12);
+    }
+    .ubi-filter-link{
+      border:none;
+      background:transparent;
+      padding:0;
+      color:#0d6efd;
+      font-weight:600;
+      text-decoration:none;
+      cursor:pointer;
+      text-align:left;
+    }
+    .ubi-filter-link:hover{
+      text-decoration:underline;
+      color:#0a58ca;
+    }
+    .ubi-path{
+      font-size:.8rem;
+      color:#6c757d;
+      margin-top:.1rem;
+    }
+    .sap-meta-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.4rem .6rem;
+      margin-top:.45rem;
+      padding-top:.45rem;
+      border-top:1px solid #f0f2f5;
+      font-size:.84rem;
+    }
+    .sap-meta-item{
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+      background:#f8f9fa;
+      border:1px solid #e9ecef;
+      border-radius:.3rem;
+      padding:.12rem .45rem;
+    }
   </style>
 </head>
 
@@ -87,39 +267,52 @@
           </div>
         </div>
 
-        <!-- Ubicación (form-floating + icono) -->
+        <!-- Ubicación (form-floating + icono + autocompletado guiado) -->
         <div class="col-md">
-          <div class="form-floating position-relative has-icon">
-            <input id="ubi" class="form-control" type="text" placeholder="Ubicación"
-                   value="T8T-" aria-label="Ubicación" disabled>
-            <label for="ubi">Ubicación</label>
+          <div class="position-relative" id="ubi-group">
+            <div class="form-floating position-relative has-icon">
+              <input id="ubi" class="form-control" type="text" placeholder="Ubicación"
+                     value="T8T-" aria-label="Ubicación" autocomplete="off" disabled>
+              <label for="ubi">Ubicación</label>
 
-            <!-- Icono ayuda -->
-            <a href="#"
-               class="icon-help text-decoration-none"
-               tabindex="0"
-               data-bs-toggle="popover"
-               data-bs-trigger="hover focus"
-               data-bs-placement="bottom"
-               data-bs-html="true"
-               data-bs-title="Consejo de búsqueda"
-               data-bs-content="Puedes utilizar espacios para separar.<br>Ej: 'V1 A01 MVC'.">
-              <span class="badge rounded-pill text-bg-info">?</span>
-            </a>
+              <!-- Icono ayuda -->
+              <a href="#"
+                 class="icon-help text-decoration-none"
+                 tabindex="0"
+                 data-bs-toggle="popover"
+                 data-bs-trigger="hover focus"
+                 data-bs-placement="bottom"
+                 data-bs-html="true"
+                 data-bs-title="Consejo de búsqueda"
+                 data-bs-content="Usa el desplegable jerárquico o separa términos con espacios.<br>Ej: 'V1 A01 MVC'.">
+                <span class="badge rounded-pill text-bg-info">?</span>
+              </a>
+            </div>
+            <div id="autocomplete-dropdown" class="list-group position-absolute shadow-lg" style="display:none;"></div>
           </div>
         </div>
 
-        <!-- KKS -->
+        <!-- KKS / Equipo / Gema / G4P -->
         <div class="col-md">
           <div class="form-floating">
-            <input id="kks" class="form-control" type="text" placeholder="KKS / Nº Pieza" disabled>
-            <label for="kks">KKS / Nº Pieza</label>
+            <input id="kks" class="form-control" type="text" placeholder="KKS / Equipo / Gema / G4P"
+                   aria-label="KKS, Equipo, Gema o G4P" disabled>
+            <label for="kks">KKS / Equipo / Gema</label>
           </div>
         </div>
       </div>
 
-      <!-- Botón limpiar alineado a la derecha -->
-      <div class="mb-3 text-end">
+      <!-- Migas de pan de ubicación técnica -->
+      <div id="ubi-breadcrumbs" class="ubi-breadcrumbs-bar d-none mb-2"></div>
+
+      <!-- Interruptor de autocompletado + botón limpiar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="toggleAutocomplete" checked disabled>
+          <label class="form-check-label text-muted small user-select-none" for="toggleAutocomplete" style="cursor:pointer;">
+            ✨ Autocompletado Premium
+          </label>
+        </div>
         <button id="clear-button" type="button" class="btn btn-outline-secondary" disabled>Limpiar</button>
       </div>
     </form>
@@ -138,57 +331,520 @@
 
   <footer class="text-center text-muted py-3"><small>©FQR©</small></footer>
 
-  <!-- jQuery + Bootstrap -->
+  <!-- jQuery + Bootstrap + Ubicaciones -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
           crossorigin="anonymous"></script>
+  <script src="ubicaciones.js"></script>
 
   <script>
     $(function () {
       let equipos = [];
       let timer;
+      let activeIndex = -1;
 
       const $desc = $('#desc'), $ubi = $('#ubi'), $kks = $('#kks');
       const $spinner = $('#searching-spinner'),
             $feedback = $('#results-feedback'),
             $container = $('#results-container'),
-            $clear = $('#clear-button');
+            $clear = $('#clear-button'),
+            $toggle = $('#toggleAutocomplete'),
+            $dropdown = $('#autocomplete-dropdown'),
+            $breadcrumbs = $('#ubi-breadcrumbs');
+
+      const DESC_GENERICA = 'Ubicación en lista de equipos (Sin descripción en estructura)';
+      const listaUbicaciones = Array.isArray(window.ubicaciones) ? window.ubicaciones : [];
+      const ubicacionesSet = new Set();
+      const ubicacionesMap = new Map();
+      const ubicacionesConHijos = new Set();
+      const conteoPorUbicacion = new Map();
+
+      listaUbicaciones.forEach(u => {
+        ubicacionesSet.add(u.Ubica);
+        ubicacionesMap.set(u.Ubica, u.Denominacion || '');
+        const parts = u.Ubica.split('-');
+        for (let i = 2; i < parts.length; i++) {
+          ubicacionesConHijos.add(parts.slice(0, i).join('-'));
+        }
+      });
+
+      const escapeHtml = str => String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const normalizar = str => String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+
+      const limpiarTexto = val => {
+        if (val == null) return '';
+        const s = String(val).trim();
+        return (!s || /^nan$/i.test(s)) ? '' : s;
+      };
+
+      const limpiarGema = val => limpiarTexto(val).replace(/\.0$/, '');
+
+      const escapeRegex = str => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const accentMap = {
+        A: '[AÁÀÄÂ]', E: '[EÉÈËÊ]', I: '[IÍÌÏÎ]',
+        O: '[OÓÒÖÔ]', U: '[UÚÙÜÛ]', N: '[NÑ]'
+      };
+
+      const crearRegexResaltado = (rawInput) => {
+        const terms = [...new Set(
+          String(rawInput || '').trim().split(/\s+/).map(normalizar).filter(t => t.length > 2)
+        )];
+        if (!terms.length) return null;
+        terms.sort((a, b) => b.length - a.length);
+        const pattern = terms
+          .map(t => escapeRegex(t).replace(/[AEIOUN]/g, ch => accentMap[ch] || ch))
+          .join('|');
+        return new RegExp(`(${pattern})`, 'gi');
+      };
+
+      const resaltarTexto = (text, regex) => {
+        const raw = String(text || '');
+        if (!regex) return escapeHtml(raw);
+        regex.lastIndex = 0;
+        let out = '';
+        let lastIdx = 0;
+        let match;
+        while ((match = regex.exec(raw)) !== null) {
+          if (!match[0].length) { regex.lastIndex++; continue; }
+          out += escapeHtml(raw.slice(lastIdx, match.index));
+          out += `<mark>${escapeHtml(match[0])}</mark>`;
+          lastIdx = regex.lastIndex;
+        }
+        out += escapeHtml(raw.slice(lastIdx));
+        return out;
+      };
+
+      const obtenerRutaUbicacion = (ubica) => {
+        if (!ubica) return '';
+        const parts = ubica.split('-');
+        const nombres = [];
+        for (let i = 2; i <= parts.length; i++) {
+          const code = parts.slice(0, i).join('-');
+          const desc = ubicacionesMap.get(code);
+          if (desc && desc !== DESC_GENERICA && nombres[nombres.length - 1] !== desc) {
+            nombres.push(desc);
+          }
+        }
+        return nombres.join(' › ');
+      };
+
+      const copiarAlPortapapeles = (texto) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(texto);
+        }
+        return new Promise((resolve, reject) => {
+          const ta = document.createElement('textarea');
+          ta.value = texto;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy') ? resolve() : reject();
+          } catch (err) {
+            reject(err);
+          } finally {
+            document.body.removeChild(ta);
+          }
+        });
+      };
+
+      const botonCopiar = (valor, etiqueta) => `
+        <button type="button" class="btn-copy" data-copy="${escapeHtml(valor)}"
+                title="Copiar ${escapeHtml(etiqueta)}" aria-label="Copiar ${escapeHtml(etiqueta)}">
+          <i class="bi bi-clipboard"></i>
+        </button>`;
+
+      /* inicializar datalist con todas las ubicaciones para el modo nativo */
+      if (listaUbicaciones.length) {
+        const datalistHtml = listaUbicaciones
+          .map(u => `<option value="${escapeHtml(u.Ubica)}">${escapeHtml(u.Ubica)} - ${escapeHtml(u.Denominacion)}</option>`)
+          .join('');
+        $(`<datalist id="ubicaciones-list">${datalistHtml}</datalist>`).appendTo('body');
+      }
 
       /* habilitar / deshabilitar controles */
-      const enableForm = s => $('input.form-control, #clear-button').prop('disabled', !s);
+      const enableForm = s => $('input.form-control, #clear-button, #toggleAutocomplete').prop('disabled', !s);
 
       /* popovers */
       document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => new bootstrap.Popover(el));
 
-      /* cargar datos */
+      /* cargar datos (JSON en servidor HTTP/HTTPS y fallback JS en apertura local file://) */
       $feedback.addClass('alert alert-info')
                .text('Cargando datos de equipos...')
                .show();
 
-      $.getJSON('listado_equipos_mayo_2025.json')
-        .done(data => { equipos = data; enableForm(true); $feedback.hide(); $desc.focus(); })
-        .fail(()  => { $feedback.removeClass().addClass('alert alert-danger')
-                             .text('Error cargando datos.'); });
+      const onEquiposCargados = (data) => {
+        conteoPorUbicacion.clear();
+        equipos = data.map(eq => {
+          const denom = limpiarTexto(eq['Denominación']);
+          const equipo = limpiarTexto(eq['Equipo']);
+          const ubica = limpiarTexto(eq['Ubicac.técnica']);
+          const kks = limpiarTexto(eq['NºPieza fabric.']);
+          const gema = limpiarGema(eq['Gema']);
+          const g4p = limpiarTexto(eq['G4P']);
 
-      /* -------- búsqueda -------- */
-      const filtrar = (d,u,k) => {
-        const dT = d.split(' ').filter(Boolean),
-              uT = u.split(' ').filter(Boolean),
-              kT = k.split(' ').filter(Boolean);
-        return equipos.filter(eq => {
-          const okD = d.length<=2 || dT.every(t => eq['Denominación'].toUpperCase().includes(t));
-          const okU = u.length<=4 || uT.every(t => (eq['Ubicac.técnica']||'').toUpperCase().includes(t));
-          const okK = k.length<=2 || kT.every(t => (eq['NºPieza fabric.']||'').toUpperCase().includes(t));
-          return okD && okU && okK;
+          if (ubica) {
+            const parts = ubica.split('-');
+            conteoPorUbicacion.set(parts[0], (conteoPorUbicacion.get(parts[0]) || 0) + 1);
+            for (let i = 2; i <= parts.length; i++) {
+              const prefix = parts.slice(0, i).join('-');
+              conteoPorUbicacion.set(prefix, (conteoPorUbicacion.get(prefix) || 0) + 1);
+            }
+          }
+
+          return {
+            denom, equipo, ubica, kks, gema, g4p,
+            _descNorm: normalizar(denom),
+            _ubiNorm: normalizar(ubica),
+            _codigosNorm: normalizar(`${kks} ${equipo} ${gema} ${g4p}`)
+          };
         });
+
+        enableForm(true);
+        $feedback.hide();
+        $desc.focus();
       };
 
-      const resaltar = (html) => {
-        const terms = [...$desc.val().split(' '), ...$kks.val().split(' ')].filter(t => t.length > 2);
-        if (!terms.length) return html;
-        const rg = new RegExp(`(${terms.join('|')})`, 'gi');
-        return html.replace(rg, '<mark>$1</mark>');
+      const onErrorCarga = () => {
+        $feedback.removeClass().addClass('alert alert-danger')
+                 .text('Error cargando datos.');
+      };
+
+      const cargarEquiposDesdeScript = () => {
+        if (Array.isArray(window.equiposMayo2025)) {
+          onEquiposCargados(window.equiposMayo2025);
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'listado_equipos_mayo_2025.js';
+        script.onload = () => {
+          if (Array.isArray(window.equiposMayo2025)) {
+            onEquiposCargados(window.equiposMayo2025);
+          } else {
+            onErrorCarga();
+          }
+        };
+        script.onerror = onErrorCarga;
+        document.body.appendChild(script);
+      };
+
+      if (window.location.protocol === 'file:') {
+        cargarEquiposDesdeScript();
+      } else {
+        $.getJSON('listado_equipos_mayo_2025.json')
+          .done(onEquiposCargados)
+          .fail(cargarEquiposDesdeScript);
+      }
+
+      /* -------- migas de pan de ubicación -------- */
+      const actualizarBreadcrumbs = () => {
+        const raw = $ubi.val().toUpperCase().trim();
+        if (!raw || raw === 'T8T-' || raw === 'T8T' || raw.includes(' ') || !raw.startsWith('T8T-')) {
+          $breadcrumbs.addClass('d-none').empty();
+          return;
+        }
+
+        const clean = raw.replace(/-+$/, '');
+        const parts = clean.split('-').filter(Boolean);
+        if (parts.length < 2) {
+          $breadcrumbs.addClass('d-none').empty();
+          return;
+        }
+
+        const crumbs = [{
+          label: 'T8T',
+          code: 'T8T',
+          target: 'T8T-',
+          desc: ubicacionesMap.get('T8T') || 'CENTRAL'
+        }];
+
+        let lastValidDesc = '';
+        for (let i = 2; i <= parts.length; i++) {
+          const code = parts.slice(0, i).join('-');
+          const isLast = (i === parts.length);
+          const desc = ubicacionesMap.get(code) || '';
+
+          if (!isLast && !desc) continue;
+
+          const prevCode = crumbs[crumbs.length - 1].code;
+          const label = code.startsWith(prevCode + '-') ? code.slice(prevCode.length + 1) : parts[i - 1];
+          const target = ubicacionesConHijos.has(code) ? code + '-' : code;
+          const cleanDesc = desc !== DESC_GENERICA ? desc : '';
+          crumbs.push({ label, code, target, desc: cleanDesc });
+          if (cleanDesc) lastValidDesc = cleanDesc;
+        }
+
+        const parentCrumb = crumbs.length >= 2 ? crumbs[crumbs.length - 2] : crumbs[0];
+
+        const itemsHtml = crumbs.map((c, idx) => {
+          const isCurrent = (idx === crumbs.length - 1);
+          const titleAttr = c.desc
+            ? ` title="${escapeHtml(c.code + ' — ' + c.desc)}"`
+            : ` title="${escapeHtml(c.code)}"`;
+          if (isCurrent) {
+            return `<li class="breadcrumb-item active" aria-current="page"><span class="crumb-current"${titleAttr}>${escapeHtml(c.label)}</span></li>`;
+          }
+          return `<li class="breadcrumb-item"><button type="button" class="crumb-btn" data-target="${escapeHtml(c.target)}"${titleAttr}>${escapeHtml(c.label)}</button></li>`;
+        }).join('');
+
+        const descHtml = lastValidDesc
+          ? `<span class="crumb-desc" title="${escapeHtml(lastValidDesc)}">${escapeHtml(lastValidDesc)}</span>`
+          : '';
+
+        $breadcrumbs.html(`
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 crumb-up-btn"
+                    data-target="${escapeHtml(parentCrumb.target)}" title="Subir a ${escapeHtml(parentCrumb.code)}">
+              <i class="bi bi-arrow-up-left"></i> Subir
+            </button>
+            <nav aria-label="Ruta de ubicación técnica">
+              <ol class="breadcrumb">${itemsHtml}</ol>
+            </nav>
+          </div>
+          ${descHtml}
+        `).removeClass('d-none');
+      };
+
+      /* -------- autocompletado jerárquico de ubicaciones -------- */
+      const getSuggestions = (rawVal) => {
+        let val = rawVal.toUpperCase().trim();
+        if (!val.startsWith('T8T')) {
+          val = 'T8T-' + val.replace(/^[-\s]+/, '');
+        }
+
+        const parts = val.split('-');
+        const numHyphens = (val.match(/-/g) || []).length;
+        const lastPartNorm = normalizar(parts[parts.length - 1]);
+        const allowDesc = lastPartNorm.length >= 2 && !val.includes(' ');
+        const codeMatches = [];
+        const descMatches = [];
+
+        const pushMatch = (item, next, target) => {
+          target.push({
+            code: item.Ubica,
+            desc: item.Denominacion,
+            next,
+            count: conteoPorUbicacion.get(item.Ubica) || 0
+          });
+        };
+
+        if (numHyphens === 1) {
+          // Nivel 2: Grupos (Ej. T8T-0C, T8T-V2)
+          for (const item of listaUbicaciones) {
+            const itemParts = item.Ubica.split('-');
+            if (itemParts.length !== 2) continue;
+            const next = ubicacionesConHijos.has(item.Ubica) ? item.Ubica + '-' : item.Ubica;
+            if (item.Ubica.startsWith(val)) {
+              pushMatch(item, next, codeMatches);
+            } else if (allowDesc && normalizar(item.Denominacion).includes(lastPartNorm)) {
+              pushMatch(item, next, descMatches);
+            }
+          }
+        } else if (numHyphens === 2) {
+          // Nivel 3: Sistemas (Ej. T8T-V2-A01) e hijos directos sin nivel 3 intermedio
+          const groupPrefix = parts[0] + '-' + parts[1] + '-';
+          for (const item of listaUbicaciones) {
+            if (!item.Ubica.startsWith(groupPrefix)) continue;
+            const itemParts = item.Ubica.split('-');
+            const isLevel3 = itemParts.length === 3;
+            const isDirectLeaf = itemParts.length >= 4 && !ubicacionesSet.has(itemParts.slice(0, 3).join('-'));
+            if (!isLevel3 && !isDirectLeaf) continue;
+            const next = isLevel3 && ubicacionesConHijos.has(item.Ubica) ? item.Ubica + '-' : item.Ubica;
+            if (item.Ubica.startsWith(val)) {
+              pushMatch(item, next, codeMatches);
+            } else if (allowDesc && normalizar(item.Denominacion).includes(lastPartNorm)) {
+              pushMatch(item, next, descMatches);
+            }
+          }
+        } else if (numHyphens >= 3) {
+          // Nivel 4 y superiores: Tipos de Equipo (Ej. T8T-V2-A01-MVM)
+          const systemPrefix = parts[0] + '-' + parts[1] + '-' + parts[2] + '-';
+          for (const item of listaUbicaciones) {
+            if (!item.Ubica.startsWith(systemPrefix)) continue;
+            const itemParts = item.Ubica.split('-');
+            if (itemParts.length < 4) continue;
+            if (item.Ubica.startsWith(val)) {
+              pushMatch(item, item.Ubica, codeMatches);
+            } else if (allowDesc && normalizar(item.Denominacion).includes(lastPartNorm)) {
+              pushMatch(item, item.Ubica, descMatches);
+            }
+          }
+        }
+
+        return [...codeMatches, ...descMatches];
+      };
+
+      const hideSuggestions = () => {
+        $dropdown.hide();
+        activeIndex = -1;
+      };
+
+      const showSuggestions = () => {
+        if (!$toggle.prop('checked') || $ubi.prop('disabled')) return;
+
+        activeIndex = -1;
+        const matches = getSuggestions($ubi.val());
+
+        if (matches.length) {
+          const html = matches.map(m => {
+            const emptyCls = m.count === 0 ? ' is-empty' : '';
+            const badgeCls = m.count > 0 ? 'bg-primary-subtle text-primary' : 'bg-light text-muted border';
+            return `
+            <button type="button" class="list-group-item list-group-item-action${emptyCls}"
+                    data-code="${escapeHtml(m.code)}" data-next="${escapeHtml(m.next)}">
+              <span class="item-code">${escapeHtml(m.code)}</span>
+              <span class="item-meta">
+                <span class="item-desc" title="${escapeHtml(m.desc)}">${escapeHtml(m.desc)}</span>
+                <span class="badge rounded-pill item-count ${badgeCls}" title="${m.count} equipos">${m.count}</span>
+              </span>
+            </button>`;
+          }).join('');
+          $dropdown.html(html).scrollTop(0).show();
+        } else {
+          $dropdown.hide();
+        }
+      };
+
+      /* cambiar entre autocompletado Premium y Nativo */
+      $toggle.on('change', function () {
+        if (this.checked) {
+          $ubi.removeAttr('list');
+        } else {
+          $ubi.attr('list', 'ubicaciones-list');
+        }
+        hideSuggestions();
+      });
+
+      /* cerrar dropdown al hacer clic fuera */
+      $(document).on('click', e => {
+        if (!$(e.target).closest('#ubi-group').length) {
+          hideSuggestions();
+        }
+      });
+
+      /* seleccionar sugerencia del desplegable */
+      $(document).on('click', '#autocomplete-dropdown .list-group-item', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const nextVal = $(this).attr('data-next');
+        $ubi.val(nextVal);
+        activeIndex = -1;
+        actualizarBreadcrumbs();
+
+        if (nextVal.endsWith('-')) {
+          $ubi.focus();
+          showSuggestions();
+          if ($ubi[0].setSelectionRange) {
+            $ubi[0].setSelectionRange(nextVal.length, nextVal.length);
+          }
+        } else {
+          hideSuggestions();
+        }
+        buscar();
+      });
+
+      /* navegación mediante migas de pan */
+      $(document).on('click', '#ubi-breadcrumbs .crumb-btn, #ubi-breadcrumbs .crumb-up-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const target = $(this).attr('data-target');
+        $ubi.val(target);
+        actualizarBreadcrumbs();
+        $ubi.focus();
+        if ($ubi[0].setSelectionRange) {
+          $ubi[0].setSelectionRange(target.length, target.length);
+        }
+        showSuggestions();
+        buscar();
+      });
+
+      /* copiar valores al portapapeles en 1 clic */
+      $(document).on('click', '.btn-copy', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $btn = $(this);
+        const val = $btn.attr('data-copy');
+        copiarAlPortapapeles(val).then(() => {
+          clearTimeout($btn.data('copyTimer'));
+          $btn.addClass('copied').html('<i class="bi bi-check2"></i> <span class="small">Copiado</span>');
+          const t = setTimeout(() => {
+            $btn.removeClass('copied').html('<i class="bi bi-clipboard"></i>');
+          }, 1400);
+          $btn.data('copyTimer', t);
+        }).catch(() => {});
+      });
+
+      /* filtrar al hacer clic en la ubicación de una tarjeta */
+      $(document).on('click', '.ubi-filter-link', function (e) {
+        e.preventDefault();
+        const ubi = $(this).attr('data-ubi');
+        if (!ubi) return;
+        $desc.val('');
+        $kks.val('');
+        $ubi.val(ubi);
+        hideSuggestions();
+        actualizarBreadcrumbs();
+        buscar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* navegación por teclado y foco en ubicación */
+      $ubi.on('focus', showSuggestions);
+      $ubi.on('click', () => { if ($dropdown.is(':hidden')) showSuggestions(); });
+
+      $ubi.on('keydown', e => {
+        if (!$toggle.prop('checked')) return;
+
+        const $items = $dropdown.find('.list-group-item');
+        if (!$items.length || $dropdown.is(':hidden')) return;
+
+        if (e.which === 40) { // Flecha abajo
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % $items.length;
+          $items.removeClass('active');
+          $items.eq(activeIndex).addClass('active')[0].scrollIntoView({ block: 'nearest' });
+        } else if (e.which === 38) { // Flecha arriba
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + $items.length) % $items.length;
+          $items.removeClass('active');
+          $items.eq(activeIndex).addClass('active')[0].scrollIntoView({ block: 'nearest' });
+        } else if (e.which === 13) { // Enter
+          if (activeIndex >= 0 && activeIndex < $items.length) {
+            e.preventDefault();
+            $items.eq(activeIndex).trigger('click');
+          }
+        } else if (e.which === 27) { // Escape
+          e.preventDefault();
+          hideSuggestions();
+        }
+      });
+
+      /* -------- búsqueda -------- */
+      const filtrar = (d, u, k) => {
+        const dNorm = normalizar(d),
+              uNorm = normalizar(u),
+              kNorm = normalizar(k);
+        const dT = dNorm.split(' ').filter(Boolean),
+              uT = uNorm.split(' ').filter(Boolean),
+              kT = kNorm.split(' ').filter(Boolean);
+        return equipos.filter(eq => {
+          const okD = dNorm.length <= 2 || dT.every(t => eq._descNorm.includes(t));
+          const okU = uNorm.length <= 4 || uT.every(t => eq._ubiNorm.includes(t) || (t.endsWith('-') && eq._ubiNorm === t.slice(0, -1)));
+          const okK = kNorm.length <= 2 || kT.every(t => eq._codigosNorm.includes(t));
+          return okD && okU && okK;
+        });
       };
 
       const mostrar = (res) => {
@@ -201,46 +857,79 @@
           return;
         }
 
+        const etiqueta = res.length === 1 ? 'equipo encontrado' : 'equipos encontrados';
         $feedback.removeClass().addClass('alert alert-success')
-                 .html(`<strong>${res.length}</strong> equipos encontrados.`)
+                 .html(`<strong>${res.length}</strong> ${etiqueta}.`)
                  .show();
 
-        let html = res.map(eq => `
-          <div class="card result-card">
-            <div class="card-header fw-bold">${eq['Denominación']}</div>
-            <div class="card-body">
-              <p class="mb-1"><strong>Equipo:</strong> ${eq['Equipo']}</p>
-              <p class="mb-1"><strong>Ubicación:</strong> ${eq['Ubicac.técnica']}</p>
-              ${eq['NºPieza fabric.'] ? `<p class="mb-0"><strong>KKS:</strong> ${eq['NºPieza fabric.']}</p>` : ''}
-            </div>
-          </div>`).join('');
+        const descRegex = crearRegexResaltado($desc.val());
+        const codeRegex = crearRegexResaltado($kks.val());
 
-        $container.html(resaltar(html)).show();
+        const html = res.map(eq => {
+          const rutaUbi = obtenerRutaUbicacion(eq.ubica);
+          const metaItems = [];
+          if (eq.kks) {
+            metaItems.push(`<span class="sap-meta-item"><strong>KKS:</strong> ${resaltarTexto(eq.kks, codeRegex)}${botonCopiar(eq.kks, 'KKS')}</span>`);
+          }
+          if (eq.gema) {
+            metaItems.push(`<span class="sap-meta-item"><strong>Gema:</strong> ${resaltarTexto(eq.gema, codeRegex)}${botonCopiar(eq.gema, 'Gema')}</span>`);
+          }
+          if (eq.g4p) {
+            metaItems.push(`<span class="sap-meta-item"><strong>G4P:</strong> ${resaltarTexto(eq.g4p, codeRegex)}${botonCopiar(eq.g4p, 'G4P')}</span>`);
+          }
+
+          return `
+          <div class="card result-card">
+            <div class="card-header fw-bold">${resaltarTexto(eq.denom, descRegex)}</div>
+            <div class="card-body">
+              <p class="mb-1">
+                <strong>Equipo:</strong> ${resaltarTexto(eq.equipo, codeRegex)}${eq.equipo ? botonCopiar(eq.equipo, 'Equipo') : ''}
+              </p>
+              <div class="mb-1">
+                <strong>Ubicación:</strong>
+                <button type="button" class="ubi-filter-link" data-ubi="${escapeHtml(eq.ubica)}"
+                        title="Filtrar todos los equipos en esta ubicación">${escapeHtml(eq.ubica)}</button>${eq.ubica ? botonCopiar(eq.ubica, 'Ubicación') : ''}
+                ${rutaUbi ? `<div class="ubi-path">${escapeHtml(rutaUbi)}</div>` : ''}
+              </div>
+              ${metaItems.length ? `<div class="sap-meta-row">${metaItems.join('')}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+
+        $container.html(html).show();
       };
 
       const buscar = () => {
-        const d=$desc.val().toUpperCase().trim(),
-              u=$ubi.val().toUpperCase().trim(),
-              k=$kks.val().toUpperCase().trim();
+        const d=$desc.val().trim(),
+              u=$ubi.val().trim(),
+              k=$kks.val().trim();
 
         if (d.length > 2 || u.length > 4 || k.length > 2) {
           $spinner.show(); clearTimeout(timer);
           timer = setTimeout(() => mostrar(filtrar(d,u,k)), 250);
         } else {
-          $container.empty().hide(); $feedback.hide();
+          clearTimeout(timer);
+          $spinner.hide(); $container.empty().hide(); $feedback.hide();
         }
       };
 
       /* eventos */
-      $desc.add($ubi).add($kks).on('keyup', buscar);
-      $clear.on('click', () => {
-        $desc.val(''); $ubi.val('T8T-'); $kks.val('');
-        $container.empty().hide(); $feedback.hide(); $spinner.hide();
-        $desc.focus();
+      $desc.add($kks).on('input', buscar);
+      $ubi.on('input', function () {
+        if (!this.value.toUpperCase().startsWith('T8T-')) this.value = 'T8T-';
+        actualizarBreadcrumbs();
+        showSuggestions();
+        buscar();
       });
 
-      /* proteger prefijo T8T- */
-      $ubi.on('input', function () { if (!this.value.startsWith('T8T-')) this.value = 'T8T-'; });
+      $clear.on('click', () => {
+        clearTimeout(timer);
+        $desc.val(''); $ubi.val('T8T-'); $kks.val('');
+        $container.empty().hide(); $feedback.hide(); $spinner.hide();
+        hideSuggestions();
+        actualizarBreadcrumbs();
+        $desc.focus();
+      });
     });
   </script>
 </body>
