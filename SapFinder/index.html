@@ -183,6 +183,12 @@
     }
 
     /* ---------- utilidades de tarjetas SAP ---------- */
+    .result-card .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:.5rem;
+    }
     .btn-copy{
       border:none;
       background:transparent;
@@ -202,6 +208,18 @@
       color:#198754;
       background:rgba(25,135,84,.12);
     }
+    .btn-copy-header{
+      color:rgba(255,255,255,.85);
+      flex-shrink:0;
+    }
+    .btn-copy-header:hover{
+      color:#fff;
+      background:rgba(255,255,255,.18);
+    }
+    .btn-copy-header.copied{
+      color:#fff;
+      background:rgba(255,255,255,.24);
+    }
     .ubi-filter-link{
       border:none;
       background:transparent;
@@ -220,24 +238,6 @@
       font-size:.8rem;
       color:#6c757d;
       margin-top:.1rem;
-    }
-    .sap-meta-row{
-      display:flex;
-      flex-wrap:wrap;
-      gap:.4rem .6rem;
-      margin-top:.45rem;
-      padding-top:.45rem;
-      border-top:1px solid #f0f2f5;
-      font-size:.84rem;
-    }
-    .sap-meta-item{
-      display:inline-flex;
-      align-items:center;
-      gap:.25rem;
-      background:#f8f9fa;
-      border:1px solid #e9ecef;
-      border-radius:.3rem;
-      padding:.12rem .45rem;
     }
   </style>
 </head>
@@ -292,12 +292,12 @@
           </div>
         </div>
 
-        <!-- KKS / Equipo / Gema / G4P -->
+        <!-- KKS / Nº Equipo -->
         <div class="col-md">
           <div class="form-floating">
-            <input id="kks" class="form-control" type="text" placeholder="KKS / Equipo / Gema / G4P"
-                   aria-label="KKS, Equipo, Gema o G4P" disabled>
-            <label for="kks">KKS / Equipo / Gema</label>
+            <input id="kks" class="form-control" type="text" placeholder="KKS / Nº Pieza / Nº Equipo"
+                   aria-label="KKS, Nº Pieza o Nº Equipo" disabled>
+            <label for="kks">KKS / Nº Equipo</label>
           </div>
         </div>
       </div>
@@ -387,8 +387,6 @@
         return (!s || /^nan$/i.test(s)) ? '' : s;
       };
 
-      const limpiarGema = val => limpiarTexto(val).replace(/\.0$/, '');
-
       const escapeRegex = str => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const accentMap = {
         A: '[AÁÀÄÂ]', E: '[EÉÈËÊ]', I: '[IÍÌÏÎ]',
@@ -460,8 +458,8 @@
         });
       };
 
-      const botonCopiar = (valor, etiqueta) => `
-        <button type="button" class="btn-copy" data-copy="${escapeHtml(valor)}"
+      const botonCopiar = (valor, etiqueta, extraClass = '') => `
+        <button type="button" class="btn-copy${extraClass ? ' ' + extraClass : ''}" data-copy="${escapeHtml(valor)}"
                 title="Copiar ${escapeHtml(etiqueta)}" aria-label="Copiar ${escapeHtml(etiqueta)}">
           <i class="bi bi-clipboard"></i>
         </button>`;
@@ -492,8 +490,6 @@
           const equipo = limpiarTexto(eq['Equipo']);
           const ubica = limpiarTexto(eq['Ubicac.técnica']);
           const kks = limpiarTexto(eq['NºPieza fabric.']);
-          const gema = limpiarGema(eq['Gema']);
-          const g4p = limpiarTexto(eq['G4P']);
 
           if (ubica) {
             const parts = ubica.split('-');
@@ -505,10 +501,10 @@
           }
 
           return {
-            denom, equipo, ubica, kks, gema, g4p,
+            denom, equipo, ubica, kks,
             _descNorm: normalizar(denom),
             _ubiNorm: normalizar(ubica),
-            _codigosNorm: normalizar(`${kks} ${equipo} ${gema} ${g4p}`)
+            _codigosNorm: normalizar(`${kks} ${equipo}`)
           };
         });
 
@@ -867,31 +863,24 @@
 
         const html = res.map(eq => {
           const rutaUbi = obtenerRutaUbicacion(eq.ubica);
-          const metaItems = [];
-          if (eq.kks) {
-            metaItems.push(`<span class="sap-meta-item"><strong>KKS:</strong> ${resaltarTexto(eq.kks, codeRegex)}${botonCopiar(eq.kks, 'KKS')}</span>`);
-          }
-          if (eq.gema) {
-            metaItems.push(`<span class="sap-meta-item"><strong>Gema:</strong> ${resaltarTexto(eq.gema, codeRegex)}${botonCopiar(eq.gema, 'Gema')}</span>`);
-          }
-          if (eq.g4p) {
-            metaItems.push(`<span class="sap-meta-item"><strong>G4P:</strong> ${resaltarTexto(eq.g4p, codeRegex)}${botonCopiar(eq.g4p, 'G4P')}</span>`);
-          }
 
           return `
           <div class="card result-card">
-            <div class="card-header fw-bold">${resaltarTexto(eq.denom, descRegex)}</div>
+            <div class="card-header fw-bold">
+              <span>${resaltarTexto(eq.denom, descRegex)}</span>
+              ${eq.denom ? botonCopiar(eq.denom, 'Descripción', 'btn-copy-header') : ''}
+            </div>
             <div class="card-body">
               <p class="mb-1">
                 <strong>Equipo:</strong> ${resaltarTexto(eq.equipo, codeRegex)}${eq.equipo ? botonCopiar(eq.equipo, 'Equipo') : ''}
               </p>
-              <div class="mb-1">
+              <div class="${eq.kks ? 'mb-1' : 'mb-0'}">
                 <strong>Ubicación:</strong>
                 <button type="button" class="ubi-filter-link" data-ubi="${escapeHtml(eq.ubica)}"
                         title="Filtrar todos los equipos en esta ubicación">${escapeHtml(eq.ubica)}</button>${eq.ubica ? botonCopiar(eq.ubica, 'Ubicación') : ''}
                 ${rutaUbi ? `<div class="ubi-path">${escapeHtml(rutaUbi)}</div>` : ''}
               </div>
-              ${metaItems.length ? `<div class="sap-meta-row">${metaItems.join('')}</div>` : ''}
+              ${eq.kks ? `<p class="mb-0 mt-1"><strong>KKS:</strong> ${resaltarTexto(eq.kks, codeRegex)}</p>` : ''}
             </div>
           </div>`;
         }).join('');
