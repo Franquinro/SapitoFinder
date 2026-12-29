@@ -76,7 +76,9 @@
     }
     @media (min-width:768px){
       #autocomplete-dropdown{
-        width:calc(200% + .5rem);
+        left:auto;
+        right:0;
+        width:min(520px, calc(200% + .5rem));
       }
     }
     #autocomplete-dropdown .list-group-item{
@@ -257,10 +259,10 @@
 
     <!-- ========== FORMULARIO ========== -->
     <form id="search-form" onsubmit="return false;">
-      <div class="row g-2 mb-3">
+      <div class="row row-cols-1 row-cols-md-2 g-2 mb-3">
 
         <!-- Descripción -->
-        <div class="col-md">
+        <div class="col">
           <div class="form-floating">
             <input id="desc" class="form-control" type="text" placeholder="Descripción" disabled>
             <label for="desc">Descripción</label>
@@ -268,7 +270,7 @@
         </div>
 
         <!-- Ubicación (form-floating + icono + autocompletado guiado) -->
-        <div class="col-md">
+        <div class="col">
           <div class="position-relative" id="ubi-group">
             <div class="form-floating position-relative has-icon">
               <input id="ubi" class="form-control" type="text" placeholder="Ubicación"
@@ -292,12 +294,34 @@
           </div>
         </div>
 
-        <!-- KKS / Nº Equipo -->
-        <div class="col-md">
+        <!-- Nº Equipo -->
+        <div class="col">
+          <div class="form-floating position-relative has-icon">
+            <input id="equipo" class="form-control" type="text" inputmode="numeric"
+                   placeholder="Nº Equipo" aria-label="Número de equipo" autocomplete="off" disabled>
+            <label for="equipo">Nº Equipo</label>
+
+            <!-- Icono ayuda -->
+            <a href="#"
+               class="icon-help text-decoration-none"
+               tabindex="0"
+               data-bs-toggle="popover"
+               data-bs-trigger="hover focus"
+               data-bs-placement="bottom"
+               data-bs-html="true"
+               data-bs-title="Búsqueda por nº de equipo"
+               data-bs-content="Introduce el nº completo o solo las últimas cifras.<br>Ej: '136492' o '120000000000136492'.">
+              <span class="badge rounded-pill text-bg-info">?</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- KKS / Nº Pieza -->
+        <div class="col">
           <div class="form-floating">
-            <input id="kks" class="form-control" type="text" placeholder="KKS / Nº Pieza / Nº Equipo"
-                   aria-label="KKS, Nº Pieza o Nº Equipo" disabled>
-            <label for="kks">KKS / Nº Equipo</label>
+            <input id="kks" class="form-control" type="text" placeholder="KKS / Nº Pieza"
+                   aria-label="KKS / Nº Pieza" disabled>
+            <label for="kks">KKS / Nº Pieza</label>
           </div>
         </div>
       </div>
@@ -344,7 +368,7 @@
       let timer;
       let activeIndex = -1;
 
-      const $desc = $('#desc'), $ubi = $('#ubi'), $kks = $('#kks');
+      const $desc = $('#desc'), $ubi = $('#ubi'), $equipo = $('#equipo'), $kks = $('#kks');
       const $spinner = $('#searching-spinner'),
             $feedback = $('#results-feedback'),
             $container = $('#results-container'),
@@ -420,6 +444,25 @@
         }
         out += escapeHtml(raw.slice(lastIdx));
         return out;
+      };
+
+      const PREFIJO_EQUIPO = '120000000000';
+      const esPrefijoComunEquipo = (val) =>
+        (val.length >= 5 && PREFIJO_EQUIPO.startsWith(val)) ||
+        (val.length > 6 && PREFIJO_EQUIPO.includes(val));
+
+      const resaltarEquipo = (equipoStr, rawQuery) => {
+        const q = String(rawQuery || '').replace(/\s+/g, '');
+        if (!equipoStr) return '';
+        if (q.length <= 2 || esPrefijoComunEquipo(q)) return escapeHtml(equipoStr);
+        if (q.length <= 6 && equipoStr.startsWith(PREFIJO_EQUIPO)) {
+          const prefijo = equipoStr.slice(0, PREFIJO_EQUIPO.length);
+          const sufijo = equipoStr.slice(PREFIJO_EQUIPO.length);
+          const rx = new RegExp(`(${escapeRegex(q)})`, 'gi');
+          return escapeHtml(prefijo) + resaltarTexto(sufijo, rx);
+        }
+        const rx = new RegExp(`(${escapeRegex(q)})`, 'gi');
+        return resaltarTexto(equipoStr, rx);
       };
 
       const obtenerRutaUbicacion = (ubica) => {
@@ -504,7 +547,9 @@
             denom, equipo, ubica, kks,
             _descNorm: normalizar(denom),
             _ubiNorm: normalizar(ubica),
-            _codigosNorm: normalizar(`${kks} ${equipo}`)
+            _equipoNorm: normalizar(equipo),
+            _equipoCorto: normalizar(equipo.startsWith(PREFIJO_EQUIPO) ? equipo.slice(PREFIJO_EQUIPO.length) : equipo),
+            _kksNorm: normalizar(kks)
           };
         });
 
@@ -788,6 +833,7 @@
         const ubi = $(this).attr('data-ubi');
         if (!ubi) return;
         $desc.val('');
+        $equipo.val('');
         $kks.val('');
         $ubi.val(ubi);
         hideSuggestions();
@@ -828,18 +874,22 @@
       });
 
       /* -------- búsqueda -------- */
-      const filtrar = (d, u, k) => {
+      const filtrar = (d, u, eClean, k) => {
         const dNorm = normalizar(d),
               uNorm = normalizar(u),
+              eNorm = normalizar(eClean),
               kNorm = normalizar(k);
         const dT = dNorm.split(' ').filter(Boolean),
               uT = uNorm.split(' ').filter(Boolean),
               kT = kNorm.split(' ').filter(Boolean);
+        const equipoActivo = eNorm.length > 2 && !esPrefijoComunEquipo(eNorm);
+
         return equipos.filter(eq => {
           const okD = dNorm.length <= 2 || dT.every(t => eq._descNorm.includes(t));
           const okU = uNorm.length <= 4 || uT.every(t => eq._ubiNorm.includes(t) || (t.endsWith('-') && eq._ubiNorm === t.slice(0, -1)));
-          const okK = kNorm.length <= 2 || kT.every(t => eq._codigosNorm.includes(t));
-          return okD && okU && okK;
+          const okE = !equipoActivo || (eNorm.length <= 6 ? eq._equipoCorto.includes(eNorm) : eq._equipoNorm.includes(eNorm));
+          const okK = kNorm.length <= 2 || kT.every(t => eq._kksNorm.includes(t));
+          return okD && okU && okE && okK;
         });
       };
 
@@ -859,7 +909,8 @@
                  .show();
 
         const descRegex = crearRegexResaltado($desc.val());
-        const codeRegex = crearRegexResaltado($kks.val());
+        const equipoQuery = $equipo.val();
+        const kksRegex = crearRegexResaltado($kks.val());
 
         const html = res.map(eq => {
           const rutaUbi = obtenerRutaUbicacion(eq.ubica);
@@ -872,7 +923,7 @@
             </div>
             <div class="card-body">
               <p class="mb-1">
-                <strong>Equipo:</strong> ${resaltarTexto(eq.equipo, codeRegex)}${eq.equipo ? botonCopiar(eq.equipo, 'Equipo') : ''}
+                <strong>Equipo:</strong> ${resaltarEquipo(eq.equipo, equipoQuery)}${eq.equipo ? botonCopiar(eq.equipo, 'Equipo') : ''}
               </p>
               <div class="${eq.kks ? 'mb-1' : 'mb-0'}">
                 <strong>Ubicación:</strong>
@@ -880,7 +931,7 @@
                         title="Filtrar todos los equipos en esta ubicación">${escapeHtml(eq.ubica)}</button>${eq.ubica ? botonCopiar(eq.ubica, 'Ubicación') : ''}
                 ${rutaUbi ? `<div class="ubi-path">${escapeHtml(rutaUbi)}</div>` : ''}
               </div>
-              ${eq.kks ? `<p class="mb-0 mt-1"><strong>KKS:</strong> ${resaltarTexto(eq.kks, codeRegex)}</p>` : ''}
+              ${eq.kks ? `<p class="mb-0 mt-1"><strong>KKS:</strong> ${resaltarTexto(eq.kks, kksRegex)}</p>` : ''}
             </div>
           </div>`;
         }).join('');
@@ -891,11 +942,13 @@
       const buscar = () => {
         const d=$desc.val().trim(),
               u=$ubi.val().trim(),
+              eClean=$equipo.val().replace(/\s+/g, ''),
               k=$kks.val().trim();
+        const equipoActivo = eClean.length > 2 && !esPrefijoComunEquipo(eClean);
 
-        if (d.length > 2 || u.length > 4 || k.length > 2) {
+        if (d.length > 2 || u.length > 4 || equipoActivo || k.length > 2) {
           $spinner.show(); clearTimeout(timer);
-          timer = setTimeout(() => mostrar(filtrar(d,u,k)), 250);
+          timer = setTimeout(() => mostrar(filtrar(d, u, eClean, k)), 250);
         } else {
           clearTimeout(timer);
           $spinner.hide(); $container.empty().hide(); $feedback.hide();
@@ -903,7 +956,7 @@
       };
 
       /* eventos */
-      $desc.add($kks).on('input', buscar);
+      $desc.add($equipo).add($kks).on('input', buscar);
       $ubi.on('input', function () {
         if (!this.value.toUpperCase().startsWith('T8T-')) this.value = 'T8T-';
         actualizarBreadcrumbs();
@@ -913,7 +966,7 @@
 
       $clear.on('click', () => {
         clearTimeout(timer);
-        $desc.val(''); $ubi.val('T8T-'); $kks.val('');
+        $desc.val(''); $ubi.val('T8T-'); $equipo.val(''); $kks.val('');
         $container.empty().hide(); $feedback.hide(); $spinner.hide();
         hideSuggestions();
         actualizarBreadcrumbs();
