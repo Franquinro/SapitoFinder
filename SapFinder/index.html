@@ -564,15 +564,15 @@
       };
 
       const cargarEquiposDesdeScript = () => {
-        if (Array.isArray(window.equiposMayo2025)) {
-          onEquiposCargados(window.equiposMayo2025);
+        if (Array.isArray(window.listadoEquipos)) {
+          onEquiposCargados(window.listadoEquipos);
           return;
         }
         const script = document.createElement('script');
-        script.src = 'listado_equipos_mayo_2025.js';
+        script.src = 'listado_equipos_julio_2026.js';
         script.onload = () => {
-          if (Array.isArray(window.equiposMayo2025)) {
-            onEquiposCargados(window.equiposMayo2025);
+          if (Array.isArray(window.listadoEquipos)) {
+            onEquiposCargados(window.listadoEquipos);
           } else {
             onErrorCarga();
           }
@@ -584,7 +584,7 @@
       if (window.location.protocol === 'file:') {
         cargarEquiposDesdeScript();
       } else {
-        $.getJSON('listado_equipos_mayo_2025.json')
+        $.getJSON('listado_equipos_julio_2026.json')
           .done(onEquiposCargados)
           .fail(cargarEquiposDesdeScript);
       }
